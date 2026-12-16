@@ -71,3 +71,7 @@ build/IconRender_artefacts/Release/IconRender resources/icon.png
 - `Source/Parameters.h`: parameter IDs, sound names and factory presets.
 - `Source/ui/AeroLookAndFeel.*`: glossy orb knobs, glass panels and pill controls.
 - `Source/PluginEditor.*`: animated sky, bubbles and aurora ribbons, plus the "Now Blooming" display.
+
+## License
+
+AGPLv3: see [LICENSE](LICENSE). This matches the open-source license of the [JUCE framework](https://juce.com) the plugin is built on.
