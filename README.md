@@ -1,5 +1,7 @@
 # Ambient Treasure Grove
 
+**[Website and demos](https://hyunwoonator.github.io/ambient-treasure-grove/)** · **[Download v1.1.0](https://github.com/Hyunwoonator/ambient-treasure-grove/releases/latest)**
+
 A Frutiger Aero ambient soundscape generator: an AU, VST3 and Standalone instrument built with JUCE 8.
 Everything is synthesized, so the plugin ships no samples.
 

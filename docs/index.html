@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambient Treasure Grove: a Frutiger Aero soundscape generator for Mac</title>
+<meta name="description" content="Glass bells, FM keys, airy choir pads, water and birdsong, generated live in sunny Major and Lydian keys. Free standalone Mac app plus AU and VST3 plugins.">
+<meta property="og:title" content="Ambient Treasure Grove">
+<meta property="og:description" content="A glossy, sunlit ambient soundscape generator for your Mac. Standalone app plus AU and VST3.">
+<meta property="og:image" content="https://hyunwoonator.github.io/ambient-treasure-grove/assets/screenshot.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<style>
+  :root {
+    --sky-top: #0b6fc4;
+    --sky-mid: #48b4ee;
+    --sky-low: #bdefff;
+    --horizon: #eafcff;
+    --aqua: #1fc8e8;
+    --teal: #0b8faf;
+    --deep: #06405e;
+    --ink: #0b3d5c;
+    --lime: #8ee04a;
+    --grass: #34b248;
+    --border: #4fb3e0;
+    --font: "Avenir Next", "Segoe UI", "Frutiger", "Myriad Pro", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--horizon) 0%, #f4fdff 40%, #e6f8ff 100%);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: var(--teal); }
+  img { max-width: 100%; display: block; }
+
+  /* ---------- glossy building blocks ---------- */
+  .glass {
+    position: relative;
+    background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.34));
+    border: 1.5px solid rgba(255,255,255,.95);
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(10,61,102,.16), inset 0 0 0 1px rgba(10,119,176,.10);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    overflow: hidden;
+  }
+  .glass::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 42px;
+    background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+  .glass::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 50%;
+    background: linear-gradient(180deg, rgba(127,220,255,0), rgba(127,220,255,.22));
+    pointer-events: none;
+  }
+  .glass > * { position: relative; z-index: 1; }
+
+  .orb {
+    --c: var(--aqua);
+    position: relative; display: inline-block; border-radius: 50%;
+    background:
+      radial-gradient(ellipse 80% 45% at 50% 20%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
+      radial-gradient(circle at 50% 95%, color-mix(in srgb, var(--c) 40%, white) 0%, rgba(255,255,255,0) 55%),
+      linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #023) 0%, var(--c) 60%, color-mix(in srgb, var(--c) 75%, white) 100%);
+    box-shadow: 0 6px 14px rgba(6,51,85,.3), inset 0 -2px 6px rgba(255,255,255,.35), inset 0 0 0 1px rgba(0,40,70,.25);
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 28px; border-radius: 999px;
+    font: 700 17px/1 var(--font); text-decoration: none; cursor: pointer;
+    border: 1.5px solid rgba(255,255,255,.9);
+    position: relative; overflow: hidden;
+    transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+  }
+  .btn::before {
+    content: ""; position: absolute; left: 6px; right: 6px; top: 2px; height: 48%;
+    border-radius: 999px 999px 14px 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.08));
+    pointer-events: none;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .btn:active { transform: translateY(1px); filter: brightness(.95); }
+  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .btn-green {
+    color: #fff; text-shadow: 0 1px 2px rgba(20,107,34,.6);
+    background: radial-gradient(ellipse 90% 70% at 50% 110%, #d6ff9a 0%, rgba(214,255,154,0) 60%), linear-gradient(180deg, #2a9a38, #9ef06a);
+    box-shadow: 0 8px 20px rgba(31,122,44,.35), inset 0 0 0 1px rgba(31,122,44,.55);
+  }
+  .btn-glass {
+    color: var(--ink);
+    background: linear-gradient(180deg, #fff, #d2f1ff);
+    box-shadow: 0 8px 20px rgba(10,61,102,.18), inset 0 0 0 1px var(--border);
+  }
+
+  .wrap { width: min(1120px, 92vw); margin: 0 auto; }
+  section { padding: 90px 0; }
+  h2 { font-size: clamp(28px, 4vw, 40px); margin: 0 0 12px; letter-spacing: -.5px; }
+  .lede { font-size: 18px; line-height: 1.6; color: rgba(11,61,92,.78); max-width: 680px; margin: 0 0 44px; }
+  .eyebrow { font: 700 12px/1 var(--font); letter-spacing: 2.5px; text-transform: uppercase; color: var(--teal); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .eyebrow .orb { width: 12px; height: 12px; box-shadow: none; }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50;
+    width: min(1120px, 94vw); display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px 10px 12px; border-radius: 999px;
+  }
+  nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--ink); font-size: 16px; }
+  nav .brand img { width: 34px; height: 34px; }
+  nav .links { display: flex; gap: 6px; align-items: center; }
+  nav .links a { text-decoration: none; color: var(--ink); font-weight: 600; font-size: 14.5px; padding: 8px 14px; border-radius: 999px; }
+  nav .links a:hover { background: rgba(31,200,232,.15); }
+  nav .links .btn { padding: 9px 18px; font-size: 14.5px; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative; min-height: 100vh; padding: 150px 0 0; overflow: hidden;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 42%, var(--sky-low) 72%, var(--horizon) 100%);
+    color: #fff;
+  }
+  .sun {
+    position: absolute; right: 8%; top: -120px; width: 620px; height: 620px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,.4) 25%, rgba(255,255,255,0) 60%);
+    pointer-events: none;
+  }
+  .rays {
+    position: absolute; right: calc(8% + 310px); top: 190px; width: 0; height: 0; pointer-events: none;
+  }
+  .rays i {
+    position: absolute; left: 0; top: 0; width: 1800px; height: 46px; transform-origin: 0 50%;
+    background: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,0));
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  }
+  .aurora { position: absolute; inset: 0; pointer-events: none; }
+  .aurora svg { position: absolute; left: -10%; width: 120%; height: 100%; }
+  .aurora .band { animation: drift 18s ease-in-out infinite alternate; transform-origin: center; }
+  .aurora .band:nth-child(2) { animation-duration: 24s; animation-delay: -6s; }
+  .aurora .band:nth-child(3) { animation-duration: 30s; animation-delay: -12s; }
+  @keyframes drift { from { transform: translateX(-4%) translateY(0) scaleY(1); } to { transform: translateX(4%) translateY(18px) scaleY(1.25); } }
+
+  .bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .bubble {
+    position: absolute; bottom: -80px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.02) 55%, rgba(255,255,255,.5) 100%);
+    border: 1px solid rgba(160,246,255,.7);
+    box-shadow: inset -3px -3px 8px rgba(255,184,240,.25);
+    animation: rise linear infinite;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 18%; top: 14%; width: 32%; height: 18%; border-radius: 50%;
+    background: rgba(255,255,255,.9); transform: rotate(-25deg);
+  }
+  @keyframes rise {
+    from { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    50% { transform: translate(var(--wob), -55vh); }
+    to { transform: translate(0, -115vh); opacity: .9; }
+  }
+
+  .hills { position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; height: 34vh; min-height: 220px; pointer-events: none; }
+
+  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 40px; }
+  .hero h1 {
+    font-size: clamp(42px, 6.4vw, 78px); line-height: 1.02; margin: 0 0 20px; letter-spacing: -1.5px;
+    text-shadow: 0 3px 0 rgba(10,61,102,.25), 0 10px 40px rgba(6,64,94,.35);
+  }
+  .hero h1 span { background: linear-gradient(180deg, #fff 40%, #c9f6ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.tag { font-size: clamp(18px, 2vw, 22px); line-height: 1.55; max-width: 560px; margin: 0 0 34px; text-shadow: 0 1px 3px rgba(6,64,94,.45); }
+  .hero .cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .hero .meta { display: inline-block; margin-top: 20px; font-size: 14px; font-weight: 600; padding: 7px 14px; border-radius: 999px; background: rgba(6,64,94,.28); border: 1px solid rgba(255,255,255,.35); text-shadow: 0 1px 2px rgba(6,64,94,.5); }
+  .hero-icon { justify-self: center; width: min(400px, 80%); filter: drop-shadow(0 30px 40px rgba(6,51,85,.35)); animation: float 7s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-16px) rotate(1.5deg); } }
+
+  .shot-wrap { position: relative; z-index: 3; margin-top: 70px; padding-bottom: 60px; }
+  .shot {
+    padding: 10px; border-radius: 26px; max-width: 1000px; margin: 0 auto;
+  }
+  .shot img { border-radius: 18px; width: 100%; height: auto; }
+  .shot-caption { text-align: center; color: #fff; font-weight: 600; font-size: 14.5px; margin-top: 18px; text-shadow: 0 1px 3px rgba(16,90,30,.7); }
+
+  /* ---------- listen ---------- */
+  #listen { background: linear-gradient(180deg, #e9fbff, #f6fdff); }
+  .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .preset { padding: 24px 22px 22px; display: flex; gap: 18px; align-items: flex-start; }
+  .play {
+    --p: 0;
+    flex: none; width: 72px; height: 72px; border-radius: 50%; border: none; cursor: pointer; padding: 6px;
+    background: conic-gradient(var(--lime) calc(var(--p) * 1turn), rgba(255,255,255,.85) 0);
+    box-shadow: 0 0 0 1px rgba(10,90,128,.18), 0 6px 14px rgba(6,51,85,.2);
+  }
+  .play:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  .play .orb { width: 100%; height: 100%; display: grid; place-items: center; box-shadow: 0 3px 8px rgba(6,51,85,.3), inset 0 0 0 1px rgba(0,40,70,.25); }
+  .play svg { width: 22px; height: 22px; fill: #fff; filter: drop-shadow(0 1px 1px rgba(0,40,70,.5)); position: relative; z-index: 2; }
+  .play .i-pause { display: none; }
+  .play[aria-pressed="true"] .i-play { display: none; }
+  .play[aria-pressed="true"] .i-pause { display: block; }
+  .play[aria-pressed="true"] .orb { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { filter: brightness(1.12); } }
+  .preset h3 { margin: 4px 0 4px; font-size: 19px; }
+  .preset .key { font: 700 11.5px/1 var(--font); letter-spacing: 1.5px; text-transform: uppercase; color: var(--teal); margin-bottom: 10px; }
+  .preset p { margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(11,61,92,.78); }
+
+  /* ---------- features ---------- */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .feature { padding: 28px 26px; }
+  .feature .orb { width: 46px; height: 46px; margin-bottom: 16px; }
+  .feature h3 { margin: 0 0 8px; font-size: 20px; }
+  .feature p { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: rgba(11,61,92,.8); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: linear-gradient(180deg, #fff, #dff5ff); border: 1px solid rgba(79,179,224,.6); color: var(--ink); }
+
+  .macros { margin-top: 26px; padding: 34px 26px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: center; }
+  .macro .orb { width: 86px; height: 86px; margin-bottom: 14px; }
+  .macro .ring { display: inline-block; padding: 7px; border-radius: 50%; background: conic-gradient(from 225deg, var(--aqua), var(--lime) var(--v), rgba(255,255,255,.85) var(--v) 75%, transparent 75%); }
+  .macro h4 { margin: 0 0 4px; font-size: 17px; }
+  .macro p { margin: 0; font-size: 13px; color: rgba(11,61,92,.68); line-height: 1.45; }
+
+  /* ---------- chord path strip ---------- */
+  .path { margin-top: 26px; padding: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: center; }
+  .seg { display: inline-flex; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .seg span { padding: 9px 16px; font-weight: 700; font-size: 14px; background: linear-gradient(180deg, #fff, #d2f1ff); }
+  .seg span.on { color: #fff; background: linear-gradient(180deg, #0a86bd, #5fe0ff); text-shadow: 0 1px 1px rgba(5,58,85,.4); }
+  .step { padding: 9px 18px; border-radius: 999px; font-weight: 700; font-size: 14.5px; background: linear-gradient(180deg, #fff, #d2f1ff); border: 1px solid var(--border); }
+  .step small { color: var(--teal); font-weight: 700; margin-left: 6px; }
+  .step.now { box-shadow: 0 0 0 3px rgba(142,224,74,.8), 0 0 18px rgba(31,200,232,.5); }
+  .chev { color: var(--teal); font-weight: 700; }
+
+  /* ---------- download ---------- */
+  #download {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(180deg, var(--sky-mid) 0%, #2a9fe0 55%, #1d8a4a 100%);
+  }
+  #download h2, #download .lede { color: #fff; text-shadow: 0 1px 3px rgba(6,64,94,.4); }
+  #download .lede { color: rgba(255,255,255,.92); }
+  #download .eyebrow { color: #e6fbff; }
+  .downloads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .dl { padding: 28px 24px; color: var(--ink); display: flex; flex-direction: column; gap: 10px; }
+  .dl h3 { margin: 0; font-size: 21px; }
+  .dl p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.55; color: rgba(11,61,92,.8); flex: 1; }
+  .dl .btn { justify-content: center; }
+  .dl .size { font-size: 12.5px; color: rgba(11,61,92,.6); text-align: center; }
+  .install { margin-top: 26px; padding: 28px 28px 24px; color: var(--ink); }
+  .install h3 { margin: 0 0 10px; font-size: 19px; }
+  .install ol { margin: 0 0 14px; padding-left: 22px; line-height: 1.7; font-size: 15px; }
+  .code { display: flex; align-items: stretch; gap: 10px; background: #062f47; color: #bdf3ff; border-radius: 14px; padding: 4px 4px 4px 16px; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+  .code code { flex: 1; padding: 10px 0; overflow-x: auto; white-space: nowrap; }
+  .code button { flex: none; border: none; border-radius: 10px; cursor: pointer; font: 700 13px var(--font); padding: 0 16px; color: var(--ink); background: linear-gradient(180deg, #fff, #c7ecff); }
+
+  footer { padding: 40px 0 50px; background: #1d8a4a; color: rgba(255,255,255,.88); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
+  footer a { color: #fff; }
+  footer .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; }
+  footer .brand img { width: 28px; height: 28px; }
+
+  @media (max-width: 920px) {
+    .hero-grid { grid-template-columns: 1fr; text-align: center; }
+    .hero p.tag { margin-left: auto; margin-right: auto; }
+    .hero .cta { justify-content: center; }
+    .hero-icon { width: 220px; grid-row: 1; }
+    .presets, .features, .downloads { grid-template-columns: 1fr 1fr; }
+    .macros { grid-template-columns: repeat(3, 1fr); row-gap: 26px; }
+    nav .links a:not(.btn) { display: none; }
+  }
+  @media (max-width: 600px) {
+    .presets, .features, .downloads { grid-template-columns: 1fr; }
+    .macros { grid-template-columns: repeat(2, 1fr); }
+    section { padding: 64px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="glass" aria-label="Main">
+  <a class="brand" href="#top"><img src="assets/icon.png" alt="">Ambient Treasure Grove</a>
+  <div class="links">
+    <a href="#listen">Listen</a>
+    <a href="#features">Features</a>
+    <a href="https://github.com/Hyunwoonator/ambient-treasure-grove">GitHub</a>
+    <a class="btn btn-green" href="#download">Download</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="sun"></div>
+  <div class="rays" aria-hidden="true">
+    <i style="transform: rotate(100deg)"></i><i style="transform: rotate(112deg); opacity:.6"></i>
+    <i style="transform: rotate(124deg)"></i><i style="transform: rotate(138deg); opacity:.6"></i>
+    <i style="transform: rotate(152deg)"></i><i style="transform: rotate(166deg); opacity:.5"></i>
+  </div>
+  <div class="aurora" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="a1" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".32"/><stop offset=".8" stop-color="#8ff0ff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="a2" x1="0" x2="1"><stop offset="0" stop-color="#c8ff8a" stop-opacity="0"/><stop offset=".5" stop-color="#c8ff8a" stop-opacity=".28"/><stop offset="1" stop-color="#8ff0ff" stop-opacity="0"/></linearGradient>
+      </defs>
+      <g class="band"><path fill="url(#a1)" d="M0 330 C 300 250, 560 420, 860 330 S 1300 230, 1440 300 L 1440 345 C 1250 290, 1100 400, 860 380 S 300 320, 0 380 Z"/></g>
+      <g class="band"><path fill="url(#a2)" d="M0 440 C 260 380, 620 520, 940 430 S 1320 380, 1440 420 L 1440 450 C 1300 420, 1080 500, 900 480 S 280 430, 0 480 Z"/></g>
+      <g class="band"><path fill="url(#a1)" d="M0 520 C 380 470, 700 600, 1040 520 S 1360 490, 1440 520 L 1440 540 C 1320 520, 1100 590, 980 580 S 360 520, 0 550 Z"/></g>
+    </svg>
+  </div>
+  <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow" style="color:#e6fbff"><span class="orb"></span>Ambient soundscape generator for Mac</div>
+      <h1><span>Ambient Treasure Grove</span></h1>
+      <p class="tag">Sunlit glass bells, FM keys, airy choir pads, dripping water and morning birdsong, all generated live in bright Major and Lydian keys. It's ambient music in the glossy, optimistic style of the late-2000s Frutiger Aero era, and it never plays the same way twice.</p>
+      <div class="cta">
+        <a class="btn btn-green" href="https://github.com/Hyunwoonator/ambient-treasure-grove/releases/download/v1.1.0/Ambient-Treasure-Grove-1.1.0-macOS-App.zip">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 17v3h16v-3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Mac
+        </a>
+        <a class="btn btn-glass" href="#listen">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="#0b8faf"/></svg>
+          Hear it
+        </a>
+      </div>
+      <div class="meta">Free and open source &middot; Standalone app + AU / VST3 &middot; Apple Silicon &amp; Intel</div>
+    </div>
+    <img class="hero-icon" src="assets/icon.png" alt="Ambient Treasure Grove app icon: a glossy aqua orb with a leaf over green hills">
+  </div>
+
+  <div class="wrap shot-wrap">
+    <div class="glass shot"><img src="assets/screenshot.jpg" width="960" height="764" alt="The Ambient Treasure Grove window: an aqua display showing the current chord, glossy orb knobs for the Density, Gloss, Space, Motion and Water macros, and panels for pads, melody, harmony, chord path, nature layers and effects."></div>
+    <p class="shot-caption">Glossy orb knobs, frosted glass panels and a live "Now Blooming" display that ripples with every note.</p>
+  </div>
+
+  <svg class="hills" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4ef7a"/><stop offset="1" stop-color="#3ea84a"/></linearGradient>
+      <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#92e05c"/><stop offset="1" stop-color="#23893a"/></linearGradient>
+    </defs>
+    <path fill="url(#h1)" d="M0 120 C 420 10, 800 200, 1440 70 L 1440 300 L 0 300 Z"/>
+    <path fill="none" stroke="rgba(255,255,255,.5)" stroke-width="3" d="M0 120 C 420 10, 800 200, 1440 70"/>
+    <path fill="url(#h2)" d="M0 220 C 500 110, 980 300, 1440 170 L 1440 300 L 0 300 Z"/>
+  </svg>
+</header>
+
+<main>
+<section id="listen">
+  <div class="wrap">
+    <div class="eyebrow"><span class="orb"></span>Listen</div>
+    <h2>Six worlds to drift into</h2>
+    <p class="lede">Each clip is a straight 30-second render of a factory preset from the generative engine, with no editing. Press play, close your eyes, and picture a glossy desktop wallpaper.</p>
+    <div class="presets" id="presets"></div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="eyebrow"><span class="orb" style="--c:#6fd33a"></span>What grows in the grove</div>
+    <h2>Every sound is synthesized live</h2>
+    <p class="lede">There are no sample libraries and no loops. A generative engine plays sunny chords, melodies and nature sounds in real time, and five macros let you shape the whole scene.</p>
+
+    <div class="features">
+      <div class="glass feature">
+        <span class="orb" style="--c:#9c8cff"></span>
+        <h3>Pad Garden</h3>
+        <p>Six evolving pad beds that crossfade with slow, voice-led chord changes.</p>
+        <div class="chips"><span class="chip">Skyline Choir</span><span class="chip">Aurora Glass</span><span class="chip">Bubble Lounge</span><span class="chip">Cirrus Strings</span><span class="chip">Vista Haze</span><span class="chip">Lagoon Swell</span></div>
+      </div>
+      <div class="glass feature">
+        <span class="orb" style="--c:#26c6da"></span>
+        <h3>Melody Spring</h3>
+        <p>Six struck and plucked voices that wander through the scale, landing on chord tones.</p>
+        <div class="chips"><span class="chip">Aero Keys</span><span class="chip">Aqua Glock</span><span class="chip">Bamboo Marimba</span><span class="chip">Dewdrop Kalimba</span><span class="chip">Coral Steel</span><span class="chip">Breeze Harp</span></div>
+      </div>
+      <div class="glass feature">
+        <span class="orb" style="--c:#5ccb4a"></span>
+        <h3>Nature Layers</h3>
+        <p>Glass bells, wind-chime gusts with harp glissandos, morning birdsong, and lens-flare twinkles panned wide.</p>
+        <div class="chips"><span class="chip">Crystal Bells</span><span class="chip">Breeze Chimes</span><span class="chip">Morning Meadow</span><span class="chip">Lens Flare</span></div>
+      </div>
+      <div class="glass feature">
+        <span class="orb" style="--c:#139fc6"></span>
+        <h3>Water</h3>
+        <p>One knob brings in a dripping faucet, then a second, then bubble bursts and a babbling brook.</p>
+        <div class="chips"><span class="chip">Dewdrops</span><span class="chip">Fizz bubbles</span><span class="chip">Brook</span></div>
+      </div>
+      <div class="glass feature">
+        <span class="orb" style="--c:#c0a8ff"></span>
+        <h3>Glass FX</h3>
+        <p>Bright octave-up shimmer reverb, light chorus, tempo-synced ping-pong delay, and a high-shelf "gloss".</p>
+        <div class="chips"><span class="chip">Shimmer</span><span class="chip">Chorus</span><span class="chip">Ping-Pong</span><span class="chip">Gloss shelf</span></div>
+      </div>
+      <div class="glass feature">
+        <span class="orb" style="--c:#8ee04a"></span>
+        <h3>Sunny harmony only</h3>
+        <p>Major and Lydian keys with maj7, add9 and sus2 chords. Nothing gloomy. The Dice button rolls a whole new grove.</p>
+        <div class="chips"><span class="chip">Major</span><span class="chip">Lydian</span><span class="chip">Dice</span><span class="chip">MIDI key follow</span></div>
+      </div>
+    </div>
+
+    <div class="glass macros" aria-label="The five macros">
+      <div class="macro"><span class="ring" style="--v:45%"><span class="orb" style="--c:#1fc8e8"></span></span><h4>Density</h4><p>how much grows</p></div>
+      <div class="macro"><span class="ring" style="--v:52%"><span class="orb" style="--c:#7ee6ff"></span></span><h4>Gloss</h4><p>shine, shimmer and bell level</p></div>
+      <div class="macro"><span class="ring" style="--v:48%"><span class="orb" style="--c:#3a8df0"></span></span><h4>Space</h4><p>reverb and echo</p></div>
+      <div class="macro"><span class="ring" style="--v:30%"><span class="orb" style="--c:#6fd33a"></span></span><h4>Motion</h4><p>drift and change</p></div>
+      <div class="macro"><span class="ring" style="--v:36%"><span class="orb" style="--c:#139fc6"></span></span><h4>Water</h4><p>drips, bubbles and brook</p></div>
+    </div>
+
+    <div class="glass path" aria-label="Chord Path example">
+      <span class="seg"><span>Drift</span><span class="on">Sequence</span><span>Hold</span></span>
+      <span class="step now">Emaj7<small>I</small></span><span class="chev">&rsaquo;</span>
+      <span class="step">Amaj7<small>IV</small></span><span class="chev">&rsaquo;</span>
+      <span class="step">Eadd9<small>I</small></span><span class="chev">&rsaquo;</span>
+      <span class="step">Bsus2<small>V</small></span>
+      <span style="flex-basis:100%; text-align:center; font-size:14.5px; color:rgba(11,61,92,.75); margin-top:6px">With <b>Chord Path</b>, chords can drift on their own, loop four steps that lock to Logic's bar lines, or hold still.</span>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="bubbles" id="bubbles2" aria-hidden="true"></div>
+  <div class="wrap" style="position:relative; z-index:2">
+    <div class="eyebrow"><span class="orb" style="--c:#8ee04a"></span>Download &middot; v1.1.0</div>
+    <h2>Grow your own grove</h2>
+    <p class="lede">It's free, open source and built for macOS 10.13 or later. Each download is a universal binary for Apple Silicon and Intel.</p>
+    <div class="downloads">
+      <div class="glass dl">
+        <span class="orb" style="width:44px;height:44px"></span>
+        <h3>Standalone App</h3>
+        <p>Just open it and listen. Pick your audio output and plug in a MIDI keyboard from the Options button.</p>
+        <a class="btn btn-green" href="https://github.com/Hyunwoonator/ambient-treasure-grove/releases/download/v1.1.0/Ambient-Treasure-Grove-1.1.0-macOS-App.zip">Download App</a>
+        <div class="size">.zip &middot; 4.1 MB</div>
+      </div>
+      <div class="glass dl">
+        <span class="orb" style="width:44px;height:44px; --c:#9c8cff"></span>
+        <h3>Audio Unit</h3>
+        <p>For Logic Pro and GarageBand. Put it in <code>~/Library/Audio/Plug-Ins/Components</code>, then find it under AU Instruments.</p>
+        <a class="btn btn-glass" href="https://github.com/Hyunwoonator/ambient-treasure-grove/releases/download/v1.1.0/Ambient-Treasure-Grove-1.1.0-macOS-AU.zip">Download AU</a>
+        <div class="size">.zip &middot; 3.9 MB</div>
+      </div>
+      <div class="glass dl">
+        <span class="orb" style="width:44px;height:44px; --c:#5ec8ff"></span>
+        <h3>VST3</h3>
+        <p>For Ableton Live, Reaper, Bitwig and other hosts. Put it in <code>~/Library/Audio/Plug-Ins/VST3</code>.</p>
+        <a class="btn btn-glass" href="https://github.com/Hyunwoonator/ambient-treasure-grove/releases/download/v1.1.0/Ambient-Treasure-Grove-1.1.0-macOS-VST3.zip">Download VST3</a>
+        <div class="size">.zip &middot; 3.9 MB</div>
+      </div>
+    </div>
+
+    <div class="glass install">
+      <h3>Opening it the first time</h3>
+      <ol>
+        <li>Unzip the download, then drag the app to <b>Applications</b> or the plugin to its folder.</li>
+        <li>This build isn't notarized by Apple, so macOS asks first. Open the app once, then go to <b>System Settings &rarr; Privacy &amp; Security</b> and click <b>Open Anyway</b>.</li>
+        <li>Or allow the app and both plugins at once by running this in Terminal:</li>
+      </ol>
+      <div class="code"><code id="xattr">xattr -dr com.apple.quarantine "/Applications/Ambient Treasure Grove.app" ~/Library/Audio/Plug-Ins/Components/"Ambient Treasure Grove.component" ~/Library/Audio/Plug-Ins/VST3/"Ambient Treasure Grove.vst3"</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brand"><img src="assets/favicon.png" alt="">Ambient Treasure Grove</div>
+    <div>Open source under <a href="https://github.com/Hyunwoonator/ambient-treasure-grove/blob/main/LICENSE">AGPLv3</a> &middot; Built with <a href="https://juce.com">JUCE</a> &middot; <a href="https://github.com/Hyunwoonator/ambient-treasure-grove">Source on GitHub</a></div>
+  </div>
+</footer>
+
+<script>
+  // ---------- rising bubbles ----------
+  function blowBubbles(id, count) {
+    const host = document.getElementById(id);
+    if (!host) return;
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement('span');
+      const size = 8 + Math.pow(Math.random(), 1.8) * 46;
+      b.className = 'bubble';
+      b.style.width = b.style.height = size + 'px';
+      b.style.left = (Math.random() * 100) + '%';
+      b.style.setProperty('--wob', ((Math.random() - .5) * 60) + 'px');
+      b.style.animationDuration = (14 + Math.random() * 18) + 's';
+      b.style.animationDelay = (-Math.random() * 30) + 's';
+      host.appendChild(b);
+    }
+  }
+  blowBubbles('bubbles', 26);
+  blowBubbles('bubbles2', 14);
+
+  // ---------- preset players ----------
+  const presets = [
+    { file: 'aqua-lobby',         name: 'Aqua Lobby',         key: 'E Major / Sequence',  tint: '#1fc8e8', text: 'Bubble Lounge pad and Aero Keys over a trickling fountain. A hotel lobby with nowhere you need to be.' },
+    { file: 'vista-sunrise',      name: 'Vista Sunrise',      key: 'D Lydian / Drift',    tint: '#7ee6ff', text: 'Skyline Choir and Aqua Glock with shimmering bells while the birds wake up.' },
+    { file: 'bubble-bath',        name: 'Bubble Bath',        key: 'F Major / Sequence',  tint: '#139fc6', text: 'Lagoon Swell, Coral Steel pings and lots of water: drips, fizz and a brook.' },
+    { file: 'meadow-desktop',     name: 'Meadow Desktop',     key: 'G Major / Sequence',  tint: '#6fd33a', text: 'Cirrus Strings, soft Bamboo Marimba, birdsong and breeze over rolling green hills.' },
+    { file: 'glass-atrium',       name: 'Glass Atrium',       key: 'A Lydian / Drift',    tint: '#c0a8ff', text: 'Aurora Glass pads, wind-chime gusts and maximum gloss. It sounds like sunlight through a skylight.' },
+    { file: 'aurora-screensaver', name: 'Aurora Screensaver', key: 'C Lydian / 8-bar chords', tint: '#9c8cff', text: 'Vista Haze breath pad and Dewdrop Kalimba, drifting as slowly as an idle screen.' },
+  ];
+  const playIcon  = '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const pauseIcon = '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  const grid = document.getElementById('presets');
+  let current = null;
+
+  presets.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'glass preset';
+    card.innerHTML =
+      `<button class="play" type="button" aria-pressed="false" aria-label="Play ${p.name}">` +
+        `<span class="orb" style="--c:${p.tint}">${playIcon}${pauseIcon}</span></button>` +
+      `<div><h3>${p.name}</h3><div class="key">${p.key}</div><p>${p.text}</p></div>`;
+    const btn = card.querySelector('.play');
+    const audio = new Audio();
+    audio.preload = 'none';
+    audio.src = `assets/${p.file}.m4a`;
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) btn.style.setProperty('--p', (audio.currentTime / audio.duration).toFixed(4));
+    });
+    const stop = () => {
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', `Play ${p.name}`);
+    };
+    audio.addEventListener('pause', stop);
+    audio.addEventListener('ended', () => { stop(); btn.style.setProperty('--p', 0); });
+    btn.addEventListener('click', () => {
+      if (!audio.paused) { audio.pause(); return; }
+      if (current && current !== audio) current.pause();
+      current = audio;
+      audio.play().then(() => {
+        btn.setAttribute('aria-pressed', 'true');
+        btn.setAttribute('aria-label', `Pause ${p.name}`);
+      }).catch(() => {});
+    });
+    grid.appendChild(card);
+  });
+
+  // ---------- copy install command ----------
+  document.getElementById('copy').addEventListener('click', async e => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('xattr').textContent);
+      e.target.textContent = 'Copied!';
+      setTimeout(() => (e.target.textContent = 'Copy'), 1800);
+    } catch { e.target.textContent = 'Select & copy'; }
+  });
+</script>
+</body>
+</html>
